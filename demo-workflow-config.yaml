@@ -1,0 +1,52 @@
+# Verified working workflow config for the Kind demo (tested 2026-07-04).
+# Load inside the migration console with:
+#   workflow configure edit --stdin < /tmp/demo-config.yaml
+# (copy this file into the pod first:
+#   kubectl -n ma cp demo-workflow-config.yaml migration-console-0:/tmp/demo-config.yaml)
+{
+  "skipApprovals": true,
+  "sourceClusters": {
+    "source": {
+      "endpoint": "https://elasticsearch-master-headless:9200",
+      "allowInsecure": true,
+      "version": "ES 7.10.2",
+      "authConfig": { "basic": { "secretName": "source-creds" } },
+      "snapshotInfo": {
+        "repos": {
+          "demo-repo": {
+            "repoPathUri": "s3://migrations-default-123456789012-dev-us-east-2/demo",
+            "awsRegion": "us-east-2",
+            "endpoint": "localstack://localstack.ma.svc.cluster.local:4566"
+          }
+        },
+        "snapshots": {
+          "demo-snapshot": {
+            "repoName": "demo-repo",
+            "config": { "createSnapshotConfig": {} }
+          }
+        }
+      }
+    }
+  },
+  "targetClusters": {
+    "target": {
+      "endpoint": "https://opensearch-cluster-master-headless:9200",
+      "allowInsecure": true,
+      "authConfig": { "basic": { "secretName": "target-creds" } }
+    }
+  },
+  "snapshotMigrationConfigs": [
+    {
+      "fromSource": "source",
+      "toTarget": "target",
+      "perSnapshotConfig": {
+        "demo-snapshot": [
+          {
+            "metadataMigrationConfig": {},
+            "documentBackfillConfig": {}
+          }
+        ]
+      }
+    }
+  ]
+}

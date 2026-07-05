@@ -1,0 +1,6 @@
+# Local working material — not for publishing
+archive/
+.claude/
+.DS_Store
+*.log
+nohup.out
